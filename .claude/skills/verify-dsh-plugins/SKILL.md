@@ -71,13 +71,14 @@ $D web "$RUN" wait  --in "tree=Sessions" --role treeitem --name attach-project
 $D web "$RUN" attr  --in "tree=Sessions" --role treeitem --name attach-project --attribute aria-expanded
 $D web "$RUN" open --reload
 $D web "$RUN" screenshot workspace-attach/after.png      # relative paths land in the run's evidence
+$D web "$RUN" fetch /open-in-app/apps                     # request a URL from the signed-in page
 ```
 
-Stable handles (en-US): buttons `New session`, `Add workspace`, `Plugins`, `More`, `Send message`. The tree `Sessions` holds workspace headers (treeitems with `aria-expanded`), the session rows after each header, and an `Ungrouped` header. The dialog `Select Workspace Directory` has an `Edit path` button that turns into a textbox, then `Open`. The composer is the textbox `Describe what you want to build, / commands, @ files or sessions`.
+Stable handles (en-US): buttons `New session`, `Add workspace`, `Plugins`, `More`, `Send message`. The tree `Sessions` holds workspace headers (treeitems with `aria-expanded`), the session rows after each header, and an `Ungrouped` header. The dialog `Select Workspace Directory` has an `Edit path` button that turns into a textbox, then `Open`. The composer is the textbox `Choose workspace` until a workspace is added, `Describe what you want to build, / commands, @ files or sessions` in a new session, and `Message or run a task, / commands, @ files or sessions` after the first turn; `--name "commands, @ files"` matches the last two. After a message is sent, the session header has `More actions` and the sidebar row has `Session actions for <title>`.
 
-**CLI.** `dshv headless <run> [--cd DIR] [--env K=V]... "<task>"` runs `dsh --profile headless --json` in the isolated environment and prints `exitCode`, `sessionId`, `finished`, `text`, `warnings`, and the saved `transcript`. Against the default mock, `text` is `mock response recovered`. `dshv exec <run> [--cd DIR] -- <command>` runs anything else there, with the checkout's `dsh` on `PATH`.
+**CLI.** `dshv headless <run> [--cd DIR] [--env K=V]... [--patch FILE]... [--name N] "<task>"` runs `dsh --profile headless --json` in the isolated environment and prints `exitCode`, `sessionId`, `finished`, `text`, `warnings`, and the saved `transcript`. Against the default mock, `text` is `mock response recovered`. `finished` is also true for a run that ends in an error, so check `exitCode`. `dshv exec <run> [--cd DIR] -- <command>` runs anything else there, with the checkout's `dsh` on `PATH`.
 
-**State.** `dshv store <run> workspace` prints a storage file (workspaces and their session ids). `dshv logs <run> <web.err|web.out|mock.out|mock.err|browser.err> [--tail N]` prints log lines. `mock.out` has one record per LLM request with the behavior served.
+**State.** `dshv store <run> workspace` prints a storage file (workspaces and their session ids). `dshv logs <run> <web.err|web.out|mock.out|mock.err|browser.err> [--tail N]` prints log lines. `mock.out` has a `request` and a `result` record per LLM request, with the behavior served and the request path.
 
 Each feature in [features/README.md](features/README.md) has its recipe in these commands. A ready-made journey runs the whole workspace-attach proof:
 
