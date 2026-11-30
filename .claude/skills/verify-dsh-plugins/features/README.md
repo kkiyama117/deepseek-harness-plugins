@@ -32,10 +32,15 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 
 | Feature | Package | Last proven |
 |---|---|---|
-| [Install a bundle into a profile](./bundle-install.md) | any bundle | 2026-11-02, source dir and release `.tgz` |
-| [Headless sessions join a web workspace](./workspace-attach.md) | `plugins/dsh-workspace-attach` | 2026-11-03, `journey-workspace-attach.mjs` (`attach-cwd` only; `attach-id` and `attach-reject` not yet run) |
-| [Generic icons for open-in-app targets](./open-in-app-icons.md) | `plugins/dsh-open-in-app-icons` | not yet run |
-| [Model fallback on quota or rate limit](./llm-fallback.md) | `plugins/llm-fallback` | not yet run |
-| [Evolve human commands](./evolve-commands.md) | `plugins/dsh-evolve` | not yet run |
+| [Install a bundle into a profile](./bundle-install.md) | any bundle | 2026-11-30, source dir, a `.tgz` packed from source, and refused installs |
+| [Headless sessions join a web workspace](./workspace-attach.md) | `plugins/dsh-workspace-attach` | 2026-11-30, `journey-workspace-attach.mjs`, `attach-id`, a symlinked cwd, and three `attach-reject` reasons |
+| [Generic icons for open-in-app targets](./open-in-app-icons.md) | `plugins/dsh-open-in-app-icons` | 2026-11-30, all sub-features and the three menus |
+| [Model fallback on quota or rate limit](./llm-fallback.md) | `plugins/llm-fallback` | 2026-11-30, headless only; `fallback-after-content` with `fallbackOn: [TRANSPORT]` |
+| [Evolve human commands](./evolve-commands.md) | `plugins/dsh-evolve` | not yet run; install refused on DSH `0.2.2-rc.1` (2026-11-30) |
 
-Other bundles (goal acceptance, workflow results, Codex transport recovery, session cleanup, prompt compact, Slack intake, presets) have no recipe yet. Add one when a change touches them.
+These have no recipe yet. Add one when a change touches them.
+
+- Under `plugins/`: `dsh-aistore-native-preset`, `dsh-codex-transport-recovery`, `dsh-goal-acceptance`, `dsh-llm-cursor`, `dsh-market`, `dsh-pi-ai-server-recovery`, `dsh-prompt-compact`, `dsh-session-cleanup`, `dsh-slack-intake`, `dsh-web-search`, `dsh-web-search-exa-compat`, `dsh-workflow-results`, and the packages under `dsh-web-ui/packages/`.
+- `plugins/dsh-acp-usage` writes a usage line and record per finished turn. Its README loads it in the `acp` profile, which `dshv` does not create.
+- `plugins/dsh-sandbox-facts` writes a `tool_facts` line for `bash` calls in headless `--json` output. `dshv` cannot yet script the mock to call `bash`.
+- The bundles under `configs/` and the declarations under `presets/`.
