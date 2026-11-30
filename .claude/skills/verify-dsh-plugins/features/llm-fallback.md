@@ -65,9 +65,9 @@ EOF
     fallbackOn: <codes>
 ```
 
-- **Run a case.** `dshv headless "$RUN" --patch "$OVERLAY" "Say hello"`, then `dshv logs "$RUN" mock.out`. The paths below are those of the `request` records, in order. On success `exitCode` is 0 and `text` is `mock response recovered`. On failure `exitCode` is 1, `text` is empty, and the transcript's `final` record has the error code.
+- **Run a case.** `dshv headless "$RUN" --patch "$OVERLAY" "Say hello"`, then `dshv logs "$RUN" mock.out`. The paths below are those of the `request` records, in order. On success `exitCode` is 0 and `text` is `mock response recovered`. On failure `exitCode` is 1, `text` is empty, and the transcript's `final` record has the error code. In the table, `default model glm-5.3` means changing `model` in the overlay's `agent-default-model` entry.
 
-| Case | Sequence | Overlay change (`default model` edits `agent-default-model`) | Request paths | Result |
+| Case | Sequence | Overlay change | Request paths | Result |
 |---|---|---|---|---|
 | `fallback-quota` | `quota_exceeded,success` | none | `/v1/messages`, `/openrouter/v1/messages` | success |
 | `fallback-ratelimit` | `rate_limit,success` | none | `/v1/messages`, `/openrouter/v1/messages` | success |
@@ -79,7 +79,7 @@ EOF
 | `fallback-after-content` | `partial_disconnect,success` | transport pair | `/v1/messages` twice (DSH's own retry) | success |
 | control, before content | `connection_reset,success` | transport pair | `/v1/messages`, `/openrouter/v1/messages` | success |
 
-- **Who answered.** Before `down`, the session log names the provider and model that answered: `dshv exec "$RUN" -- sh -c 'zstdcat .dsh/sessions/*/<sessionId>/session.v4.jsonl.zstd' | grep -o '"replayState":{"response":{[^}]*}'`.
+- **Who answered.** Before `down`, the session log names the provider and model that answered (needs `zstdcat` on the host): `dshv exec "$RUN" -- sh -c 'zstdcat .dsh/sessions/*/<sessionId>/session.v4.jsonl.zstd' | grep -o '"replayState":{"response":{[^}]*}'`.
 
 ## Gotchas
 
