@@ -43,7 +43,9 @@ RUN=latest                                 # or the printed "run" path
 4. Starts `dsh --profile web --port 0 --host 127.0.0.1 --no-open` and waits for the line `dsh web: http://127.0.0.1:<port>/?token=…`.
 5. Runs doctor. `up` exits 1 unless the instance is usable: the UI loads and every row of the packages under test is `active`. On failure it leaves the run up for inspection; run `down` afterwards.
 
-Expect about 5 seconds. `dshv state <run>` prints the run's paths, pids, URLs, and packages (`<run>/state.json`). A first web start also creates a "Default workspace" under `<run>/home/ドキュメント/` or `Documents/`. That is normal.
+Expect about 5 seconds, and up to 20 on a first run. `dshv state <run>` prints the run's paths, pids, URLs, and packages (`<run>/state.json`). A fresh run has no workspace: the `Sessions` tree says `No sessions yet`, and the UI may show the alert `Unable to create default workspace` because the isolated `HOME` has no Documents directory. Add a workspace before using the composer.
+
+A refused or failed install also leaves the run directory behind. The error ends with the `dshv down <run>` command that removes it.
 
 ## Doctor
 
@@ -51,7 +53,7 @@ Expect about 5 seconds. `dshv state <run>` prints the run's paths, pids, URLs, a
 $D doctor "$RUN"        # {"ok": true|false, "checks": [...]}, exit 1 on any failed check
 ```
 
-Read-only. It reports the DSH version and checkout commit, then checks that each pid is alive and carries this run's `DSHV_RUN` in its environment. It also checks that the web port is owned by this run's pid and is not the live port, that the UI loads with no page errors, that `pluginManager/listPlugins` answers, that no row is `failed`, and that every row of the packages under test is `active`. Run it first whenever anything looks off. If it fails, read `$D logs "$RUN" web.err` and `$D logs "$RUN" mock.err`.
+Read-only. It reports the DSH version and checkout commit, then checks that each pid is alive and carries this run's `DSHV_RUN` in its environment. It also checks that the web port is owned by this run's pid and is not the live port, that the UI loads with no page errors, that `pluginManager/listPlugins` answers, that no row is `failed`, and that every row of the packages under test is `active`. Run it first whenever anything looks off. If it fails, read `$D logs "$RUN" web.err` and `$D logs "$RUN" mock.err`. If the run's browser has died, the next `doctor` or `dshv web` call starts a new one.
 
 ## Drive
 

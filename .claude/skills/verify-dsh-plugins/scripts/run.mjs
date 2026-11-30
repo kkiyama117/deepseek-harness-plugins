@@ -113,7 +113,9 @@ export async function up(packages, settings) {
     const { spec, name } = packageSpec(arg);
     for (const profile of ['web', 'headless']) {
       const result = dsh(state, settings, ['plugin', '--profile', profile, 'add', spec]);
-      if (result.status !== 0) throw new DshvError(`adding ${spec} to ${profile} failed:\n${result.stderr}`);
+      if (result.status !== 0) {
+        throw new DshvError(`adding ${spec} to ${profile} failed:\n${result.stderr}`, `\`dshv down ${state.run}\``);
+      }
     }
     state.packages.push(name);
   }
