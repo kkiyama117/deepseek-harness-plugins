@@ -43,7 +43,7 @@ RUN=latest                                 # or the printed "run" path
 4. Starts `dsh --profile web --port 0 --host 127.0.0.1 --no-open` and waits for the line `dsh web: http://127.0.0.1:<port>/?token=…`.
 5. Runs doctor. `up` exits 1 unless the instance is usable: the UI loads and every row of the packages under test is `active`. On failure it leaves the run up for inspection; run `down` afterwards.
 
-Expect about 5 seconds, and up to 20 on a first run. `dshv state <run>` prints the run's paths, pids, URLs, and packages (`<run>/state.json`). A fresh run has no workspace: the `Sessions` tree says `No sessions yet`, and the UI may show the alert `Unable to create default workspace` because the isolated `HOME` has no Documents directory. Add a workspace before using the composer.
+Expect about 5 seconds, and up to a minute on a first run. `dshv state <run>` prints the run's paths, pids, URLs, and packages (`<run>/state.json`). A fresh run has no workspace: the `Sessions` tree says `No sessions yet`, and the UI may show the alert `Unable to create default workspace` because the isolated `HOME` has no Documents directory. Add a workspace before using the composer.
 
 A refused or failed install also leaves the run directory behind. The error ends with the `dshv down <run>` command that removes it.
 

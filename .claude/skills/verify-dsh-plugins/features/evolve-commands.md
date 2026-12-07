@@ -11,7 +11,7 @@ DSH Evolve watches tool failures and repeated calls. A human manages it with `/e
 - `evolve-cycle` generates and tests a candidate, in `propose` mode only. In `observe` it replies with `[OBSERVE_ONLY]`.
 - `evolve-approve` (`approve <id> <digest>`) applies a `ready` candidate.
 - `evolve-reject` (`reject <id> <digest>`) marks an unapplied candidate rejected and keeps it, without changing what is applied.
-- `evolve-rollback` (`rollback <asset> <revision>`) takes the currently applied revision id and restores the one before it.
+- `evolve-rollback` (`rollback <asset> <revision>`) takes the currently applied revision id and restores the one before it. For an approved candidate with no earlier revision it clears the asset; the operator-configured baseline is refused with `BASELINE_REVISION`.
 
 ## How to get to it (user POV)
 
@@ -35,4 +35,4 @@ Preconditions:
 
 - Not yet executed with `dshv`: the install is refused on DSH `0.2.2-rc.1`. Everything here after the refusal comes from source reading.
 - The bundle's default `locale` is `ja`. It changes the command description and error text, not the JSON of a successful reply; the verb list shown as the input hint is the same in both languages.
-- `propose` mode needs a fixed route, request limits, `dailyRequestLimit`, and at least one `evolve-` asset with a test in a profile patch, and it calls the model. The proposal must be strict JSON, so the default mock text creates no candidate.
+- `propose` mode needs a fixed route, request limits, `dailyRequestLimit`, and at least one `evolve-` asset in a profile patch, with at least one output test for every asset, and it calls the model. The proposal must be strict JSON, so the default mock text creates no candidate.

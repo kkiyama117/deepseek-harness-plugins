@@ -40,7 +40,7 @@ Preconditions:
 
 - The default `hintRoot` is `os.homedir()/.dsh/workspace-attach-hints`, not `$DSH_HOME`. Outside `dshv`, a test run writes into the live host's hint directory. `dshv` isolates `HOME` for this reason.
 - Adding a workspace in the UI also creates one draft `New Session` in it. Count rows relative to that baseline; do not expect an empty workspace. The draft row shows only while it is selected (from source).
-- A workspace lists five non-draft sessions and puts the rest behind a `Show <n> more sessions` button.
+- A workspace lists at least its first five non-draft sessions, extended through the last one (up to the 50th) that is running, has a running child, waits for the user, has an unread completion, or is current. The rest are behind a `Show <n> more sessions` button (from source).
 - A headless run records the resolved (`realpath`) cwd, so a run started through a symlink to the workspace directory still matches.
 - Session rows are siblings of their workspace header in the `Sessions` tree, not children. Headers carry `aria-expanded`; rows do not. Clicking a header toggles it, so read `aria-expanded` before clicking.
 - A headless session against the mock is titled `Untitled` in the sidebar. Match rows by count or session id, not by title.

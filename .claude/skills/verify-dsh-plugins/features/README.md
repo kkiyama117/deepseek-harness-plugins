@@ -32,11 +32,11 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 
 | Feature | Package | Last proven |
 |---|---|---|
-| [Install a bundle into a profile](./bundle-install.md) | any bundle | 2026-11-30, source dir, a `.tgz` packed from source, and refused installs |
-| [Headless sessions join a web workspace](./workspace-attach.md) | `plugins/dsh-workspace-attach` | 2026-11-30, `journey-workspace-attach.mjs`, `attach-id`, a symlinked cwd, and three `attach-reject` reasons |
-| [Generic icons for open-in-app targets](./open-in-app-icons.md) | `plugins/dsh-open-in-app-icons` | 2026-11-30, all sub-features and the three menus |
-| [Model fallback on quota or rate limit](./llm-fallback.md) | `plugins/llm-fallback` | 2026-11-30, headless only; `fallback-after-content` with `fallbackOn: [TRANSPORT]` |
-| [Evolve human commands](./evolve-commands.md) | `plugins/dsh-evolve` | not yet run; install refused on DSH `0.2.2-rc.1` (2026-11-30) |
+| [Install a bundle into a profile](./bundle-install.md) | any bundle | 2026-12-07, source dir, a `.tgz` packed from source, and refused installs |
+| [Headless sessions join a web workspace](./workspace-attach.md) | `plugins/dsh-workspace-attach` | 2026-12-07, `journey-workspace-attach.mjs`, `attach-id`, a symlinked cwd, and three `attach-reject` reasons |
+| [Generic icons for open-in-app targets](./open-in-app-icons.md) | `plugins/dsh-open-in-app-icons` | 2026-12-07, all sub-features and the three menus |
+| [Model fallback on quota or rate limit](./llm-fallback.md) | `plugins/llm-fallback` | 2026-12-07, headless only, every table row; `fallback-after-content` with `fallbackOn: [TRANSPORT]` |
+| [Evolve human commands](./evolve-commands.md) | `plugins/dsh-evolve` | not yet run; install refused on DSH `0.2.2-rc.1` (2026-12-07) |
 
 These have no recipe yet. Add one when a change touches them.
 
