@@ -13,12 +13,15 @@ drive       web, headless, exec
 inspect     state, store, logs
 
 <run> is the path \`dshv up\` printed, or \`latest\`.`,
-  up: `usage: dshv up <package>...
+  up: `usage: dshv up [--patch FILE]... <package>...
 
 Start a run: fresh web and headless profiles with each package installed
 (a directory as link:, a releases/*.tgz as file:), a keyless mock LLM, and a
 web host on 127.0.0.1. Prints the run state, including "run". Fails unless doctor passes.
-Settings come from the shell, then the skill's .env (see .env.example).`,
+Settings come from the shell, then the skill's .env (see .env.example).
+  --patch F   profile overlay for the web host (dsh --patch). \$MOCK_BASE in it becomes
+              the mock LLM's origin. The copies used are listed as "patches"; pass one
+              to \`dshv headless --patch\` to give a headless run the same overlay.`,
   doctor: `usage: dshv doctor <run>
 
 Read-only. Checks the DSH build, that every pid and the web port belong to this
@@ -168,10 +171,10 @@ async function main(argv) {
   const settings = loadSettings();
 
   if (command === 'up') {
-    const { positionals } = parse(rest, {}, HELP.up);
-    const state = await runs.up(positionals, settings);
+    const { values, positionals } = parse(rest, { patch: { type: 'string', multiple: true } }, HELP.up);
+    const state = await runs.up(positionals, settings, { patches: values.patch });
     const health = await doctor(state, settings);
-    print({ run: state.run, evidence: state.evidence, webUrl: state.webUrl, packages: state.packages, doctor: health });
+    print({ run: state.run, evidence: state.evidence, webUrl: state.webUrl, packages: state.packages, patches: state.patches, doctor: health });
     if (!health.ok) throw new DshvError('the run started but is not healthy', `inspect it, then \`dshv down ${state.run}\``);
     return 0;
   }
