@@ -35,12 +35,12 @@ $D up plugins/dsh-workspace-attach        # JSON with "run", "webUrl", "doctor"
 RUN=latest                                 # or the printed "run" path
 ```
 
-`up` takes one or more package directories (installed as `link:`, so the source tree is tested) or release archives such as `releases/<name>.tgz` (installed as `file:`, so the reviewed archive is tested). It then does the following:
+`up [--patch FILE]... <package>...` takes one or more package directories (installed as `link:`, so the source tree is tested) or release archives such as `releases/<name>.tgz` (installed as `file:`, so the reviewed archive is tested). It then does the following:
 
 1. Creates fresh `web` and `headless` profiles from the shipped templates under `<run>/home/.dsh/profiles/`.
 2. Adds every package to both profiles with `dsh plugin --profile <p> add`.
 3. Starts the mock LLM from the DSH checkout (`packages/test-support/llm-mock-server`) and waits for its `ready` record. `DSHV_MOCK_SEQUENCE=quota_exceeded,success` scripts failures. See that package's README for the list.
-4. Starts `dsh --profile web --port 0 --host 127.0.0.1 --no-open` and waits for the line `dsh web: http://127.0.0.1:<port>/?token=…`.
+4. Starts `dsh --profile web --port 0 --host 127.0.0.1 --no-open` and waits for the line `dsh web: http://127.0.0.1:<port>/?token=…`. Each `--patch FILE` is a profile overlay for this web host (`dsh --patch`), for example to point providers at the mock. The mock's port is not known before `up`, so write `$MOCK_BASE` in the file where the mock's origin belongs. `up` writes the expanded copy to `<run>/home/up-patch-<n>.yml`, lists it as `patches` in its output and in `dshv state`, and starts the web host with it. Pass that copy to `dshv headless --patch` when a headless run needs the same overlay.
 5. Runs doctor. `up` exits 1 unless the instance is usable: the UI loads and every row of the packages under test is `active`. On failure it leaves the run up for inspection; run `down` afterwards.
 
 Expect about 5 seconds, and up to a minute on a first run. `dshv state <run>` prints the run's paths, pids, URLs, and packages (`<run>/state.json`). A fresh run has no workspace: the `Sessions` tree says `No sessions yet`, and the UI may show the alert `Unable to create default workspace` because the isolated `HOME` has no Documents directory. Add a workspace before using the composer.

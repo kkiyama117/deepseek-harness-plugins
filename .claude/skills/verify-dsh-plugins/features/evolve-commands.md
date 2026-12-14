@@ -33,6 +33,6 @@ Preconditions:
 
 ## Gotchas
 
-- Not yet executed with `dshv`: the install is refused on DSH `0.2.2-rc.1`. Everything here after the refusal comes from source reading.
-- The bundle's default `locale` is `ja`. It changes the command description and error text, not the JSON of a successful reply; the verb list shown as the input hint is the same in both languages.
+- Not yet executed with `dshv`: the install is refused on DSH `0.2.2-rc.1` (last tried 2026-12-14). Everything here after the refusal comes from source reading.
+- The bundle's default `locale` is `ja`. It changes the command description, the error text, and the description and card title of `evolve_inspect`, not the JSON of a successful reply; the verb list shown as the input hint is the same in both languages.
 - `propose` mode needs a fixed route, request limits, `dailyRequestLimit`, and at least one `evolve-` asset in a profile patch, with at least one output test for every asset, and it calls the model. The proposal must be strict JSON, so the default mock text creates no candidate.

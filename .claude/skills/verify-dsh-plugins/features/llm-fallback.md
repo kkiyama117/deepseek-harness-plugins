@@ -13,7 +13,7 @@ When a call to the configured source model fails with a configured error before 
 
 ## How to get to it (user POV)
 
-- Chat in the web UI, or run `dsh --profile headless`, with the agent model set to the source model while its provider is over quota.
+- Chat in the web UI, or run `dsh --profile headless`, with the agent model set to the source model while its provider is over quota. In the web UI the composer's `Select model` button names the selected model. It still names the source model after a route answered, so it does not show whether a fallback happened.
 
 ## Driving it with dshv
 
@@ -79,6 +79,7 @@ EOF
 | `fallback-after-content` | `partial_disconnect,success` | transport pair | `/v1/messages` twice (DSH's own retry) | success |
 | control, before content | `connection_reset,success` | transport pair | `/v1/messages`, `/openrouter/v1/messages` | success |
 
+- **Web UI (`fallback-quota` and its control).** Write the first overlay above to a file outside the run with the literal text `$MOCK_BASE` in place of `$BASE` (quote the heredoc delimiter, `<<'EOF'`, so the shell leaves it alone; the `route-b` provider is not needed), then run `DSHV_MOCK_SEQUENCE=quota_exceeded,success dshv up --patch <file> plugins/llm-fallback`. Add a workspace as in [workspace-attach.md](./workspace-attach.md), then `dshv web "$RUN" fill --role textbox --name "Describe what you want to build" --value "Say hello"` and `dshv web "$RUN" click --role button --name "Send message"`. `dshv web "$RUN" snapshot` shows the paragraph `mock response recovered` and the button `Select model, current glm-5.3-flash`, and `mock.out` has the request paths `/v1/messages`, `/openrouter/v1/messages`. Control: a fresh run whose overlay sets the default model to `glm-5.3`. The snapshot shows the status `Failed` with the code `QUOTA`, and `mock.out` has one request, `/v1/messages`.
 - **Who answered.** Before `down`, the session log names the provider and model that answered (needs `zstdcat` on the host): `dshv exec "$RUN" -- sh -c 'zstdcat .dsh/sessions/*/<sessionId>/session.v4.jsonl.zstd' | grep -o '"replayState":{"response":{[^}]*}'`.
 
 ## Gotchas
@@ -90,6 +91,7 @@ EOF
 - An overlay entry with an unknown key such as `patch:` changes nothing without an error; the run then uses the default model, which also reaches the mock and succeeds (from source).
 - The headless profile's `llm-pi-ai` row has no providers to copy. Every model the run selects must be listed under `models`.
 - `mock.out` records the attempt, behavior, and path, never the requested model.
-- The web UI entry point is not covered: `dshv up` cannot pass an overlay to the web host. Report it as unreached.
+- In the web UI only `fallback-quota` and its control are driven. The other table rows are proven headless only.
+- `dshv up --patch` gives the overlay to the web host only. A headless run in the same run needs `--patch "$(dshv state "$RUN" run)/home/up-patch-1.yml"`.
 - This proves the fallback against a scripted endpoint only. It says nothing about the live OpenRouter or Ollama credentials, quotas, or model ids.
 - `DSHV_MOCK_SEQUENCE` is read at `up` time. Changing the sequence needs a new run.

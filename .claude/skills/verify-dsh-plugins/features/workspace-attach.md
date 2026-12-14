@@ -1,13 +1,13 @@
 # Headless sessions join a web workspace
 
-A user runs `dsh --profile headless` from a directory that is a workspace in the web UI, with `DSH_WORKSPACE_ID=cwd` (or a workspace id). The session then appears under that workspace in the web sidebar instead of under `Ungrouped`. Without the variable, nothing changes. The web host attaches the session when it next scans the requests, which can take up to a minute.
+A user runs `dsh --profile headless` from a directory that is a workspace in the web UI, with `DSH_WORKSPACE_ID=cwd` (or a workspace id). The session then appears under that workspace in the web sidebar instead of under `Ungrouped`. Without the variable, nothing changes. The web host attaches the session when it next scans the requests, which it does when the request directory changes and every 30 s; the recipes allow a minute.
 
 ## Sub-features
 
 - `attach-cwd` attaches when `DSH_WORKSPACE_ID=cwd` and the run's cwd equals a workspace path.
 - `attach-id` attaches when `DSH_WORKSPACE_ID=<workspace id>` names an existing workspace and the run's cwd is that workspace's directory.
 - `attach-none` does nothing when the variable is unset or empty (the control).
-- `attach-reject` replaces the hint with `<sessionId>.rejected.json` (`{hint, reason, at}`). The reason is `unknown-workspace` (no workspace has that id), `no-workspace-for-cwd` (`cwd` form, no workspace at that path), `attach-failed` (the cwd is not the named workspace's directory), `malformed-hint`, or `expired` (still not attachable 600 s after the hint was written, by default). A rejected hint is not retried.
+- `attach-reject` replaces the hint with `<sessionId>.rejected.json` (`{hint, reason, at}`). The reason is `unknown-workspace` (no workspace has that id), `no-workspace-for-cwd` (`cwd` form, no workspace at that path), `attach-failed` (the cwd is not the named workspace's directory, or is not a directory the host can resolve), `malformed-hint`, or `expired` (still not attachable 600 s after the hint was written, by default). A rejected hint is not retried.
 
 ## How to get to it (user POV)
 

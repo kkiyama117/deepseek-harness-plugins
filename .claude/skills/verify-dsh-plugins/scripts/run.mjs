@@ -89,7 +89,10 @@ function startDetached(state, settings, command, args, logName, cwd) {
 }
 
 /** Start a run with `packages` installed in fresh web and headless profiles. */
-export async function up(packages, settings) {
+export async function up(packages, settings, { patches = [] } = {}) {
+  for (const patch of patches) {
+    if (!existsSync(resolve(patch))) throw new DshvError(`no patch file ${patch}`, 'pass an existing YAML overlay');
+  }
   if (!packages.length) throw new DshvError('up needs at least one package', 'pass e.g. plugins/dsh-workspace-attach');
   if (!existsSync(join(settings.dshRoot, 'apps/cli/lib/bin.js'))) {
     throw new DshvError(`no built DSH checkout at ${settings.dshRoot}`, 'set DSHV_DSH_ROOT in the skill\'s .env');
@@ -128,8 +131,15 @@ export async function up(packages, settings) {
     return line && JSON.parse(line).baseURL;
   }, `read ${join(state.run, 'mock.err')}`);
 
+  // The mock's port is known only now, so overlays name it as $MOCK_BASE.
+  state.patches = patches.map((patch, index) => {
+    const copy = join(state.run, 'home', `up-patch-${index + 1}.yml`);
+    writeFileSync(copy, readFileSync(resolve(patch), 'utf8').replaceAll('$MOCK_BASE', new URL(state.mockUrl).origin));
+    return copy;
+  });
   state.webPid = startDetached(state, settings, 'node', [join(state.dshRoot, 'apps/cli/lib/bin.js'),
-    '--profile', 'web', '--port', '0', '--host', '127.0.0.1', '--no-open'], 'web', state.dshRoot);
+    '--profile', 'web', ...state.patches.flatMap(patch => ['--patch', patch]),
+    '--port', '0', '--host', '127.0.0.1', '--no-open'], 'web', state.dshRoot);
   saveState(state);
   state.webUrl = await waitFor('the web URL', 90, () =>
     readFileSync(join(state.run, 'web.out'), 'utf8').match(/dsh web: (http:\/\/\S+)/)?.[1], `read ${join(state.run, 'web.err')}`);
